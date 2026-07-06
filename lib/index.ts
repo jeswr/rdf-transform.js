@@ -121,6 +121,15 @@ function streamFromPromise(promise: Promise<string>): NodeJS.ReadableStream {
   return stream;
 }
 
+function streamFromString(input: string): NodeJS.ReadableStream {
+  const stream = new Readable();
+  // eslint-disable-next-line no-underscore-dangle
+  stream._read = () => { /* no-op */ };
+  stream.push(input);
+  stream.push(null);
+  return stream;
+}
+
 export function transform(
   stream: NodeJS.ReadableStream,
   options: TransformOptions,
@@ -143,4 +152,14 @@ export function transform(
     parse.parse(stream, { baseIRI: options.baseIRI, contentType: from }),
     { contentType: to },
   );
+}
+
+// Promise-based equivalent of `transform` that operates on strings
+// rather than streams
+export async function transformString(
+  input: string,
+  options: TransformOptions,
+): Promise<string> {
+  const chunks = await arrayifyStream<string | Buffer>(transform(streamFromString(input), options));
+  return chunks.map((chunk) => (typeof chunk === 'string' ? chunk : chunk.toString())).join('');
 }
