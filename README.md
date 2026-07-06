@@ -25,6 +25,18 @@ transform(textStream, { from: { contentType: 'text/turtle' }, to: { contentType:
     .on('end', () => console.log('All done!'));
 ```
 
+If you are working with strings rather than streams, `transformString` provides a promise-based equivalent
+
+```ts
+import { transformString } from 'rdf-transform';
+
+// '[{"@id":"http://ex.org/s","http://ex.org/p":[{"@id":"http://ex.org/o1"},{"@id":"http://ex.org/o2"}]}]'
+const output = await transformString(
+  '<http://ex.org/s> <http://ex.org/p> <http://ex.org/o1>, <http://ex.org/o2>.',
+  { from: { contentType: 'text/turtle' }, to: { contentType: 'application/ld+json' }, baseIRI: 'http://example.org' },
+);
+```
+
 Sometimes we wish to dynamically discover which content types we support transforming to; this can be done as follows
 
 ```ts
