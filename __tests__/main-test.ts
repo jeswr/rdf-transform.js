@@ -1,4 +1,4 @@
-import { transform } from '../lib';
+import { transform, getContentTypeFromExtension } from '../lib';
 
 const streamifyString = require('streamify-string');
 const stringifyStream = require('stream-to-string');
@@ -152,6 +152,32 @@ ex: a owl:Ontology .
       );
       // The output should be the same as without pretty option
       expect(output).toEqual(`${JSON.stringify(JSON.parse(input), null, 2)}\n`);
+    });
+  });
+
+  describe('getContentTypeFromExtension tests', () => {
+    it('should map known extensions to their content type', () => {
+      expect(getContentTypeFromExtension('data.ttl')).toEqual('text/turtle');
+      expect(getContentTypeFromExtension('/path/to/data.jsonld')).toEqual('application/ld+json');
+    });
+
+    it('should match extensions case-insensitively', () => {
+      expect(getContentTypeFromExtension('DATA.TTL')).toEqual('text/turtle');
+      expect(getContentTypeFromExtension('data.JsonLd')).toEqual('application/ld+json');
+    });
+
+    it('should return the empty string for unknown extensions or paths without an extension', () => {
+      expect(getContentTypeFromExtension('data.unknown')).toEqual('');
+      expect(getContentTypeFromExtension('data')).toEqual('');
+    });
+
+    it('should resolve content types from paths in transform options', async () => {
+      expect(await stringifyStream(
+        transform(
+          streamifyString('This is not valid turtle'),
+          { from: { path: 'input.TTL' }, to: { path: 'output.ttl' }, baseIRI: 'http://example.org/' },
+        ),
+      )).toEqual('This is not valid turtle');
     });
   });
 });

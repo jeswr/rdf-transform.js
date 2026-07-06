@@ -57,7 +57,8 @@ const subsets: Record<string, Set<string> | undefined> = {
 export function getContentTypeFromExtension(path: string): string {
   const dotIndex = path.lastIndexOf('.');
   if (dotIndex >= 0) {
-    return CONTENT_MAPPINGS[path.substring(dotIndex + 1)] || '';
+    // Extensions are matched case-insensitively (e.g. `.TTL` and `.ttl` are equivalent)
+    return CONTENT_MAPPINGS[path.substring(dotIndex + 1).toLowerCase()] || '';
   }
   return '';
 }
