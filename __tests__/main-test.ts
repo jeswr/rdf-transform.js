@@ -1,4 +1,4 @@
-import { transform } from '../lib';
+import { transform, allowedDestinations } from '../lib';
 
 const streamifyString = require('streamify-string');
 const stringifyStream = require('stream-to-string');
@@ -152,6 +152,23 @@ ex: a owl:Ontology .
       );
       // The output should be the same as without pretty option
       expect(output).toEqual(`${JSON.stringify(JSON.parse(input), null, 2)}\n`);
+    });
+  });
+
+  describe('allowedDestinations tests', () => {
+    it('should include the source content type and its supersets when transformation is not forced', async () => {
+      const destinations = await allowedDestinations('application/n-triples');
+      expect(destinations).toContain('application/n-triples');
+      expect(destinations).toContain('text/turtle');
+      expect(destinations).toContain('text/n3');
+    });
+
+    it('should return an equal but distinct array on repeated forced calls', async () => {
+      const first = await allowedDestinations('text/turtle', true);
+      const second = await allowedDestinations('text/turtle', true);
+      expect(second).toEqual(first);
+      // Each caller gets its own copy of the cached content types
+      expect(second).not.toBe(first);
     });
   });
 });
