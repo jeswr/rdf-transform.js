@@ -74,13 +74,23 @@ export function getContentType(options: SerializeOptions): string {
   throw new Error('No content type found');
 }
 
+// The set of content types we can serialize to is fixed for the lifetime of
+// the process, so it is computed once and shared across calls
+let serializeContentTypes: Promise<string[]> | undefined;
+function getSerializeContentTypes(): Promise<string[]> {
+  if (!serializeContentTypes) {
+    serializeContentTypes = serialize.getContentTypes();
+  }
+  return serializeContentTypes;
+}
+
 // Get the content types that we are able to transform *to* from a given content-type source
 export async function allowedDestinations(
   contentType: string,
   forceTransform?: boolean,
 ) {
   // If a transformation is forced then we are limited to the content types we can serialize to
-  if (forceTransform) return serialize.getContentTypes();
+  if (forceTransform) return [...await getSerializeContentTypes()];
 
   // If we are not forcing transformations then we can also include the current content type
   // and all supersets of that content type
@@ -88,7 +98,7 @@ export async function allowedDestinations(
     ...new Set([
       contentType,
       ...(subsets[contentType] ?? []),
-      ...(await serialize.getContentTypes()),
+      ...(await getSerializeContentTypes()),
     ]),
   ];
 }
